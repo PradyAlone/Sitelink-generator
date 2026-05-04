@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sitelink & Snippet Generator</title>
+
+<style>
+/* ————————————————————————————————
+   ROOT VARIABLES (copied from your design system)
+———————————————————————————————— */
+:root {
+  --bg: #f5f7fb;
+  --bg-2: #eef2f8;
+  --ink: #101828;
+  --muted: #667085;
+  --soft: rgba(255, 255, 255, 0.72);
+  --card: rgba(255, 255, 255, 0.82);
+  --line: rgba(16, 24, 40, 0.09);
+  --shadow: 0 24px 80px rgba(16, 24, 40, 0.13);
+  --shadow-soft: 0 16px 48px rgba(16, 24, 40, 0.09);
+  --blue: #4285f4;
+  --green: #34a853;
+  --yellow: #fbbc05;
+  --red: #ea4335;
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --max: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(66, 133, 244, 0.16), transparent 28rem),
+    radial-gradient(circle at 85% 12%, rgba(251, 188, 5, 0.18), transparent 25rem),
+    radial-gradient(circle at 82% 72%, rgba(52, 168, 83, 0.13), transparent 28rem),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+  overflow-x: hidden;
+}
+
+.orb {
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  border-radius: 999px;
+  filter: blur(36px);
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: -1;
+}
+.orb.one { background: var(--blue); left: -90px; top: 160px; }
+.orb.two { background: var(--yellow); right: -110px; top: 90px; }
+.orb.three { background: var(--green); right: 18%; bottom: -130px; }
+
+.shell {
+  width: min(100% - 36px, var(--max));
+  margin: 0 auto;
+}
+
+/* ————————————————————————————————
+   HERO SECTION
+———————————————————————————————— */
+.hero {
+  padding: 120px 0 80px;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(42px, 5.5vw, 72px);
+  letter-spacing: -0.06em;
+  margin: 0 0 18px;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #111827, #344054 40%, #4285f4 72%, #34a853);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero-copy {
+  max-width: 700px;
+  margin: 0 auto 40px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.input-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+input.domain-input {
+  padding: 14px 18px;
+  min-width: 340px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-weight: 760;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.button.primary {
+  background: #111827;
+  color: white;
+  box-shadow: 0 18px 40px rgba(17,24,39,0.2);
+}
+.button.primary:hover {
+  transform: translateY(-2px);
+}
+
+/* ————————————————————————————————
+   EXTRACTION PANEL
+———————————————————————————————— */
+.extract-panel {
+  margin-top: 60px;
+  padding: 32px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px);
+}
+
+.status {
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(16,24,40,0.06);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ————————————————————————————————
+   OUTPUT CARDS
+———————————————————————————————— */
+.section-head {
+  margin-top: 80px;
+  margin-bottom: 26px;
+}
+
+.section-head h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.output-card {
+  padding: 22px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(22px);
+}
+
+.output-card h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.copy-btn {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #111827;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+}
+
+/* ————————————————————————————————
+   FOOTER
+———————————————————————————————— */
+.footer {
+  padding: 60px 0 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+<div class="orb three"></div>
+
+<main class="shell">
+
+<!-- ————————————————————————————————
+     HERO
+———————————————————————————————— -->
+<section class="hero">
+  <h1><span class="gradient-text">Sitelink & Snippet Generator</span></h1>
+  <p class="hero-copy">
+    Enter any domain and automatically generate Google Ads sitelinks, descriptions, and structured snippet values.
+  </p>
+
+  <div class="input-row">
+    <input class="domain-input" id="domainInput" placeholder="example.com" />
+    <button class="button primary" onclick="generate()">Generate</button>
+  </div>
+</section>
+
+<!-- ————————————————————————————————
+     EXTRACTION PANEL
+———————————————————————————————— -->
+<div class="extract-panel" id="extractPanel" style="display:none;">
+  <div class="status" id="statusText">Extracting services…</div>
+  <div class="pills" id="servicePills"></div>
+</div>
+
+<!-- ————————————————————————————————
+     OUTPUT SECTION
+———————————————————————————————— -->
+<section id="outputSection" style="display:none;">
+
+  <div class="section-head">
+    <h2>Sitelinks</h2>
+  </div>
+
+  <div class="cards" id="sitelinkCards"></div>
+
+  <div class="section-head">
+    <h2>Structured Snippets</h2>
+  </div>
+
+  <div class="output-card">
+    <h3>Services</h3>
+    <div id="snippetValues"></div>
+    <button class="copy-btn" onclick="copySnippets()">Copy Snippets</button>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  Auto‑generated sitelinks & snippets — built with your design system.
+</footer>
+
+<script>
+/* ————————————————————————————————
+   FETCH + EXTRACTION LOGIC
+———————————————————————————————— */
+
+async function generate() {
+  const domain = document.getElementById("domainInput").value.trim();
+  if (!domain) return alert("Enter a domain first.");
+
+  document.getElementById("extractPanel").style.display = "block";
+  document.getElementById("statusText").innerText = "Fetching website…";
+
+  let html = "";
+  try {
+    html = await fetch("https://" + domain).then(r => r.text());
+  } catch {
+    document.getElementById("statusText").innerText = "Direct fetch blocked. Using proxy…";
+    html = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://" + domain)).then(r => r.text());
+  }
+
+  document.getElementById("statusText").innerText = "Extracting service keywords…";
+
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  const textNodes = [
+    ...doc.querySelectorAll("a, li, button, h1, h2, h3, h4, p")
+  ].map(el => el.innerText.trim()).filter(t => t.length > 3);
+
+  const serviceKeywords = extractServices(textNodes);
+
+  displayServices(serviceKeywords);
+  generateOutputs(serviceKeywords);
+}
+
+/* ————————————————————————————————
+   SERVICE EXTRACTION
+———————————————————————————————— */
+function extractServices(texts) {
+  const common = [
+    "repair","install","installation","service","services","consulting","design",
+    "cleaning","maintenance","support","solutions","management","inspection",
+    "treatment","coaching","training","development","marketing","strategy"
+  ];
+
+  const found = [];
+
+  texts.forEach(t => {
+    common.forEach(c => {
+      if (t.toLowerCase().includes(c) && t.length < 60) {
+        found.push(t);
+      }
+    });
+  });
+
+  return [...new Set(found)].slice(0, 12);
+}
+
+/* ————————————————————————————————
+   DISPLAY SERVICE PILLS
+———————————————————————————————— */
+function displayServices(list) {
+  const container = document.getElementById("servicePills");
+  container.innerHTML = "";
+  list.forEach(s => {
+    const pill = document.createElement("div");
+    pill.className = "pill";
+    pill.innerText = s;
+    container.appendChild(pill);
+  });
+}
+
+/* ————————————————————————————————
+   GENERATE SITELINKS + SNIPPETS
+———————————————————————————————— */
+function generateOutputs(services) {
+  document.getElementById("outputSection").style.display = "block";
+
+  const sitelinks = [];
+  const serviceTitles = services.slice(0, 4).map(s => truncate(s, 25));
+  const contactTitles = ["Contact Us", "Get in Touch"].map(s => truncate(s, 25));
+
+  const descriptions = services.slice(0, 6).map(s => truncate("Learn about " + s, 35));
+
+  const allTitles = [...serviceTitles, ...contactTitles];
+
+  const container = document.getElementById("sitelinkCards");
+  container.innerHTML = "";
+
+  allTitles.forEach((title, i) => {
+    const card = document.createElement("div");
+    card.className = "output-card";
+    card.innerHTML = `
+      <h3>${title}</h3>
+      <p>${descriptions[i] || "Learn more today."}</p>
+      <button class="copy-btn" onclick="copyText('${title} — ${descriptions[i]}')">Copy</button>
+    `;
+    container.appendChild(card);
+  });
+
+  const snippetContainer = document.getElementById("snippetValues");
+  snippetContainer.innerHTML = services.slice(0, 8).map(s => truncate(s, 20)).join(", ");
+}
+
+/* ————————————————————————————————
+   UTILITIES
+———————————————————————————————— */
+function truncate(str, max) {
+  return str.length > max ? str.slice(0, max - 1) + "…" : str;
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text);
+  alert("Copied!");
+}
+
+function copySnippets() {
+  const text = document.getElementById("snippetValues").innerText;
+  navigator.clipboard.writeText(text);
+  alert("Snippets copied!");
+}
+</script>
+
+</body>
+</html>
