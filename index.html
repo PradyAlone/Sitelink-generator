@@ -1,406 +1,300 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Sitelink & Snippet Generator</title>
-
-<style>
-/* ————————————————————————————————
-   ROOT VARIABLES (copied from your design system)
-———————————————————————————————— */
-:root {
-  --bg: #f5f7fb;
-  --bg-2: #eef2f8;
-  --ink: #101828;
-  --muted: #667085;
-  --soft: rgba(255, 255, 255, 0.72);
-  --card: rgba(255, 255, 255, 0.82);
-  --line: rgba(16, 24, 40, 0.09);
-  --shadow: 0 24px 80px rgba(16, 24, 40, 0.13);
-  --shadow-soft: 0 16px 48px rgba(16, 24, 40, 0.09);
-  --blue: #4285f4;
-  --green: #34a853;
-  --yellow: #fbbc05;
-  --red: #ea4335;
-  --radius-xl: 32px;
-  --radius-lg: 24px;
-  --radius-md: 18px;
-  --max: 1180px;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: var(--ink);
-  background:
-    radial-gradient(circle at 15% 10%, rgba(66, 133, 244, 0.16), transparent 28rem),
-    radial-gradient(circle at 85% 12%, rgba(251, 188, 5, 0.18), transparent 25rem),
-    radial-gradient(circle at 82% 72%, rgba(52, 168, 83, 0.13), transparent 28rem),
-    linear-gradient(180deg, var(--bg), var(--bg-2));
-  overflow-x: hidden;
-}
-
-.orb {
-  position: fixed;
-  width: 340px;
-  height: 340px;
-  border-radius: 999px;
-  filter: blur(36px);
-  opacity: 0.24;
-  pointer-events: none;
-  z-index: -1;
-}
-.orb.one { background: var(--blue); left: -90px; top: 160px; }
-.orb.two { background: var(--yellow); right: -110px; top: 90px; }
-.orb.three { background: var(--green); right: 18%; bottom: -130px; }
-
-.shell {
-  width: min(100% - 36px, var(--max));
-  margin: 0 auto;
-}
-
-/* ————————————————————————————————
-   HERO SECTION
-———————————————————————————————— */
-.hero {
-  padding: 120px 0 80px;
-  text-align: center;
-}
-
-h1 {
-  font-size: clamp(42px, 5.5vw, 72px);
-  letter-spacing: -0.06em;
-  margin: 0 0 18px;
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #111827, #344054 40%, #4285f4 72%, #34a853);
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.hero-copy {
-  max-width: 700px;
-  margin: 0 auto 40px;
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 1.55;
-}
-
-.input-row {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-input.domain-input {
-  padding: 14px 18px;
-  min-width: 340px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 16px;
-  background: rgba(255,255,255,0.7);
-  backdrop-filter: blur(12px);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 22px;
-  min-height: 48px;
-  border-radius: 999px;
-  font-weight: 760;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.button.primary {
-  background: #111827;
-  color: white;
-  box-shadow: 0 18px 40px rgba(17,24,39,0.2);
-}
-.button.primary:hover {
-  transform: translateY(-2px);
-}
-
-/* ————————————————————————————————
-   EXTRACTION PANEL
-———————————————————————————————— */
-.extract-panel {
-  margin-top: 60px;
-  padding: 32px;
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(22px);
-}
-
-.status {
-  font-size: 16px;
-  color: var(--muted);
-  margin-bottom: 18px;
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.pill {
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(16,24,40,0.06);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-/* ————————————————————————————————
-   OUTPUT CARDS
-———————————————————————————————— */
-.section-head {
-  margin-top: 80px;
-  margin-bottom: 26px;
-}
-
-.section-head h2 {
-  font-size: clamp(36px, 5vw, 64px);
-  margin: 0;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
-}
-
-.output-card {
-  padding: 22px;
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(22px);
-}
-
-.output-card h3 {
-  margin: 0 0 12px;
-  font-size: 22px;
-}
-
-.copy-btn {
-  margin-top: 12px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: #111827;
-  color: white;
-  font-size: 13px;
-  cursor: pointer;
-  border: none;
-}
-
-/* ————————————————————————————————
-   FOOTER
-———————————————————————————————— */
-.footer {
-  padding: 60px 0 40px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Ads Sitelink Builder</title>
+  <meta name="description" content="Build Google Ads sitelinks and structured snippets from visible services on a landing page.">
+  <style>
+    :root{color-scheme:light dark;--bg:#f5f7fb;--bg2:#eef3ff;--text:#11131a;--muted:#687181;--line:rgba(20,25,36,.13);--glass:rgba(255,255,255,.65);--glassStrong:rgba(255,255,255,.84);--accent:#007aff;--accent2:#5856d6;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--shadow:0 24px 80px rgba(41,51,80,.16);--softShadow:0 16px 50px rgba(41,51,80,.11);--blur:blur(24px) saturate(180%);--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    @media (prefers-color-scheme:dark){:root{--bg:#08090d;--bg2:#121827;--text:#f6f7fb;--muted:#a8afbd;--line:rgba(255,255,255,.12);--glass:rgba(22,26,35,.62);--glassStrong:rgba(28,32,42,.84);--shadow:0 24px 80px rgba(0,0,0,.38);--softShadow:0 16px 50px rgba(0,0,0,.28)}}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);background:radial-gradient(circle at 12% 10%,rgba(0,122,255,.28),transparent 28%),radial-gradient(circle at 86% 8%,rgba(175,82,222,.24),transparent 26%),radial-gradient(circle at 65% 80%,rgba(52,199,89,.16),transparent 30%),linear-gradient(135deg,var(--bg),var(--bg2));overflow-x:hidden}body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(circle at center,black,transparent 74%)}
+    .shell{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:28px 0 58px}.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}.brand,.pill,.hero-card,.panel,.preview-card,.modal-card{border:1px solid var(--line);background:var(--glass);backdrop-filter:var(--blur);box-shadow:var(--softShadow)}.brand{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:-.02em}.brand-mark{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 30px rgba(0,122,255,.32)}.pill{border-radius:999px;padding:9px 13px;color:var(--muted);font-size:13px;white-space:nowrap}.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:28px;align-items:stretch;margin-bottom:24px}.hero-card,.preview-card,.panel,.modal-card{border-radius:30px;box-shadow:var(--shadow)}.hero-card{padding:clamp(28px,5vw,54px);position:relative;overflow:hidden}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(52,199,89,.13)}h1{margin:0;max-width:760px;font-size:clamp(40px,6vw,76px);line-height:.92;letter-spacing:-.07em}.subhead{max-width:690px;margin:22px 0 0;color:var(--muted);font-size:clamp(16px,2vw,19px);line-height:1.55}.composer{margin-top:30px;display:grid;gap:14px;position:relative;z-index:1}.input-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:24px;background:var(--glassStrong);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}input,textarea,button{font:inherit}input[type=url],input[type=text],textarea{width:100%;border:0;outline:none;color:var(--text);background:transparent}input[type=url]{min-height:48px;padding:0 14px;font-size:16px}textarea{resize:vertical;min-height:110px;padding:12px;line-height:1.4;border-radius:16px;background:rgba(127,127,127,.08);border:1px solid var(--line)}.btn{border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:18px;padding:14px 18px;min-height:48px;font-weight:900;letter-spacing:-.01em;box-shadow:0 14px 34px rgba(0,122,255,.26);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease;white-space:nowrap}.btn:hover{transform:translateY(-1px);box-shadow:0 18px 42px rgba(0,122,255,.34)}.btn:active{transform:translateY(1px) scale(.99)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn.ghost,.btn.secondary{color:var(--text);background:rgba(127,127,127,.09);border:1px solid var(--line);box-shadow:none}.status{display:none;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(127,127,127,.08);color:var(--muted);font-size:14px;line-height:1.4}.status.show{display:flex}.status.good{color:var(--green);background:rgba(52,199,89,.08);border-color:rgba(52,199,89,.22)}.status.warn{color:var(--orange);background:rgba(255,149,0,.09);border-color:rgba(255,149,0,.24)}.status.error{color:var(--red);background:rgba(255,59,48,.08);border-color:rgba(255,59,48,.22)}.spinner{width:16px;height:16px;border-radius:999px;border:2px solid currentColor;border-right-color:transparent;margin-top:2px;flex:0 0 auto;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.mini-card{padding:16px;border-radius:22px;background:rgba(255,255,255,.42);border:1px solid var(--line)}@media (prefers-color-scheme:dark){.mini-card{background:rgba(255,255,255,.06)}}.mini-card strong{display:block;font-size:28px;letter-spacing:-.05em;line-height:1;margin-bottom:7px}.mini-card span{color:var(--muted);font-size:13px;line-height:1.3}.preview-card{padding:24px;display:flex;flex-direction:column;gap:16px;min-height:100%}.glass-window{flex:1;border:1px solid var(--line);background:var(--glassStrong);border-radius:26px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}.window-top{display:flex;align-items:center;gap:7px;padding:14px;border-bottom:1px solid var(--line)}.light{width:11px;height:11px;border-radius:50%;background:#ff5f57}.light:nth-child(2){background:#ffbd2e}.light:nth-child(3){background:#28c840}.ad-mock{padding:22px}.mock-label{color:var(--muted);font-size:12px;margin-bottom:8px}.mock-title{font-size:22px;font-weight:900;letter-spacing:-.03em;color:#1a0dab;margin-bottom:8px}@media (prefers-color-scheme:dark){.mock-title{color:#8ab4f8}}.mock-desc{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:16px}.mock-links{display:grid;grid-template-columns:1fr;gap:10px}.mock-link{padding:15px;border-radius:18px;border:1px solid var(--line);background:rgba(127,127,127,.08)}.mock-link-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.mock-link b{display:block;color:#1a0dab;font-size:15px;line-height:1.2}@media (prefers-color-scheme:dark){.mock-link b{color:#8ab4f8}}.mock-type{flex:0 0 auto;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(127,127,127,.08);padding:4px 8px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}.mock-link span:not(.mock-type){display:block;color:var(--muted);font-size:13px;line-height:1.35}.mock-link span:not(.mock-type)+span{margin-top:4px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:stretch}.toolbar .btn{flex:1 1 120px;min-height:42px;padding:10px 13px;border-radius:14px}.notice-list{display:grid;gap:10px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:1.45}.notice-list li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}.panel{padding:22px;margin-bottom:20px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.panel-title{margin:0;font-size:22px;letter-spacing:-.04em}.panel-subtitle{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}.snippet-output{padding:16px;border:1px solid var(--line);border-radius:20px;background:rgba(127,127,127,.08);line-height:1.5}.snippet-output span{color:var(--muted)}.paste-area{display:none;gap:12px;margin-top:12px}.paste-area.show{display:grid}details.reliability{border:1px solid var(--line);background:rgba(127,127,127,.07);border-radius:18px;padding:12px 14px;color:var(--muted);font-size:13px;line-height:1.45}details.reliability summary{cursor:pointer;font-weight:900;color:var(--text)}details.reliability .inner{display:grid;gap:10px;margin-top:12px}details.reliability input{min-height:42px;border:1px solid var(--line);border-radius:14px;background:rgba(127,127,127,.08);padding:0 12px;color:var(--text)}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;border:1px solid var(--line);background:var(--glassStrong);backdrop-filter:var(--blur);border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);font-weight:900;z-index:30;transition:opacity .2s ease,transform .2s ease}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.24);backdrop-filter:blur(18px);z-index:40}.modal.show{display:grid}.modal-card{width:min(760px,100%);padding:22px}.modal-card textarea{min-height:260px}@media (max-width:900px){.hero{grid-template-columns:1fr}.mini-grid{grid-template-columns:1fr}}@media (max-width:640px){.shell{width:min(100% - 20px,1180px);padding-top:14px}.nav{align-items:flex-start;margin-bottom:18px}.pill{display:none}.hero-card,.preview-card,.panel{border-radius:24px;padding:18px}.input-row{grid-template-columns:1fr;border-radius:22px}.btn{width:100%}h1{font-size:44px}}
+  </style>
 </head>
-
 <body>
-
-<div class="orb one"></div>
-<div class="orb two"></div>
-<div class="orb three"></div>
-
-<main class="shell">
-
-<!-- ————————————————————————————————
-     HERO
-———————————————————————————————— -->
-<section class="hero">
-  <h1><span class="gradient-text">Sitelink & Snippet Generator</span></h1>
-  <p class="hero-copy">
-    Enter any domain and automatically generate Google Ads sitelinks, descriptions, and structured snippet values.
-  </p>
-
-  <div class="input-row">
-    <input class="domain-input" id="domainInput" placeholder="example.com" />
-    <button class="button primary" onclick="generate()">Generate</button>
+  <main class="shell">
+    <nav class="nav" aria-label="Top navigation">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">↗</div><span>Ads Sitelink Builder</span></div>
+      <div class="pill">Simple extraction · actual visible services only</div>
+    </nav>
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="hero-card">
+        <div class="eyebrow"><span class="dot"></span> Google Ads utility</div>
+        <h1 id="pageTitle">Turn a services section into clean sitelinks.</h1>
+        <p class="subhead">Paste a landing page or services page URL. This version uses a much simpler approach: find the visible Services/Treatments/What We Offer section, pull short service-card titles only, and stop. No internal fallback services. No broad guessing.</p>
+        <div class="composer">
+          <div class="input-row">
+            <input id="urlInput" type="url" autocomplete="url" placeholder="https://example.com/services" aria-label="Website URL">
+            <button id="buildBtn" class="btn">Build sitelinks</button>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+          <details class="reliability">
+            <summary>Reliability settings</summary>
+            <div class="inner">
+              <div>The app tries a small fetch chain. For best results, use pages where the services section is visible in the HTML. For locked pages, paste the services section or add a proxy endpoint.</div>
+              <input id="customProxyInput" type="text" placeholder="Optional proxy endpoint, e.g. https://your-worker.example.com/?url=">
+            </div>
+          </details>
+          <div class="paste-area" id="pasteArea">
+            <textarea id="manualContent" placeholder="Paste the visible services section or page HTML here. Then click Analyze pasted content."></textarea>
+            <button id="analyzePasteBtn" class="btn secondary">Analyze pasted content</button>
+          </div>
+        </div>
+        <div class="mini-grid" aria-label="Limits summary">
+          <div class="mini-card"><strong>25</strong><span>Sitelink text character limit</span></div>
+          <div class="mini-card"><strong>35</strong><span>Description character limit</span></div>
+          <div class="mini-card"><strong>4+2</strong><span>Four services, contact, and call</span></div>
+        </div>
+      </div>
+      <aside class="preview-card panel" aria-label="Ad preview">
+        <div class="glass-window">
+          <div class="window-top"><span class="light"></span><span class="light"></span><span class="light"></span></div>
+          <div class="ad-mock">
+            <div class="mock-label">Sponsored · example.com</div>
+            <div class="mock-title">Professional Services Near You</div>
+            <div class="mock-desc">Find relevant service options and contact the team when you are ready to schedule.</div>
+            <div class="mock-links" id="mockLinks">
+              <div class="mock-link"><div class="mock-link-top"><b>Detected services appear here</b><span class="mock-type">Ready</span></div><span>Enter a URL to scan visible service cards.</span><span>No internal fallback services are used.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar" aria-label="Output actions">
+          <button class="btn ghost" id="openPasteBtn">Paste content</button>
+          <button class="btn ghost" id="copyAllBtn">Copy all</button>
+          <button class="btn ghost" id="copyCsvBtn">Copy CSV</button>
+          <button class="btn ghost" id="downloadCsvBtn">Download CSV</button>
+        </div>
+        <ul class="notice-list">
+          <li><span>✓</span><span>Only visible service-card/link/heading titles become sitelinks.</span></li>
+          <li><span>✓</span><span>If the page does not expose services clearly, the tool returns fewer results instead of guessing.</span></li>
+          <li><span>!</span><span>For highest accuracy, paste the services section when the site hides content behind scripts.</span></li>
+        </ul>
+      </aside>
+    </section>
+    <section class="panel" aria-labelledby="snippetsTitle">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="snippetsTitle">Structured snippets</h2>
+          <p class="panel-subtitle">Built only from detected visible service titles. Header: Services.</p>
+        </div>
+        <button class="btn ghost" id="copySnippetsBtn">Copy snippets</button>
+      </div>
+      <div class="snippet-output" id="snippetOutput"><b>Services:</b> <span>Run the builder to generate visible service values.</span></div>
+    </section>
+  </main>
+  <div class="modal" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="modal-card">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="pasteTitle">Paste page content</h2>
+          <p class="panel-subtitle">Paste the visible services section or HTML. This bypasses fetch/CORS issues.</p>
+        </div>
+        <button class="btn ghost" id="closePasteBtn">Close</button>
+      </div>
+      <textarea id="modalContent" placeholder="Paste page text or HTML here..."></textarea>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn secondary" id="analyzeModalBtn">Analyze pasted content</button></div>
+    </div>
   </div>
-</section>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+  <script>
+    var TITLE_LIMIT = 25;
+    var DESC_LIMIT = 35;
+    var state = { sourceUrl: "", rows: [] };
+    var serviceSectionWords = ["services","our services","treatments","our treatments","procedures","what we offer","care options","specialties","solutions","we offer"];
+    var serviceNouns = ["accounting","bookkeeping","payroll","tax","tax planning","tax preparation","advisory","audit","assurance","cfo","consulting","cleaning","exam","exams","implant","implants","whitening","crown","crowns","veneer","veneers","braces","invisalign","emergency","cosmetic","restorative","preventive","orthodontic","orthodontics","periodontal","pediatric","sedation","root canal","extraction","extractions","denture","dentures","bridge","bridges","filling","fillings","bonding","hygiene","dentistry","dental","oral surgery","aligners","wellness","vaccination","vaccinations","vaccine","vaccines","spay","neuter","surgery","diagnostics","microchipping","parasite","grooming","boarding","euthanasia","nutrition","repair","installation","maintenance","roofing","plumbing","electrical","hvac","landscaping","seo","ppc","marketing","advertising","website design","web design","reputation","social media","email marketing","content marketing"];
+    var rejectWords = ["home","about","about us","learn more","read more","view more","view details","more info","click here","contact","contact us","call","call us","appointment","appointments","schedule","request","book","parking","hours","directions","map","reviews","testimonials","blog","gallery","forms","insurance","financing","payment","privacy","terms","sitemap","accessibility","careers","jobs","newsletter","facebook","instagram","youtube","linkedin","tiktok","yelp","office","location","locations","team","staff","doctor","doctors","provider","providers"];
+    var assetWords = ["jpg","jpeg","png","webp","svg","gif","ico","pdf","css","js","woff","woff2","cdn","fastcdn","asset","assets","upload","uploads","wp content","icon","logo","img","image","sprite"];
+    var sentenceWords = ["you","your","we","our","can","will","help","trusted","affordable","quality","best","near","nearby","today","welcome","provide","provides","offering","serving","looking"];
 
-<!-- ————————————————————————————————
-     EXTRACTION PANEL
-———————————————————————————————— -->
-<div class="extract-panel" id="extractPanel" style="display:none;">
-  <div class="status" id="statusText">Extracting services…</div>
-  <div class="pills" id="servicePills"></div>
-</div>
-
-<!-- ————————————————————————————————
-     OUTPUT SECTION
-———————————————————————————————— -->
-<section id="outputSection" style="display:none;">
-
-  <div class="section-head">
-    <h2>Sitelinks</h2>
+    function byId(id){return document.getElementById(id)}
+    function clean(value){var s=String(value||"");var chars=[9,10,13,160];for(var i=0;i<chars.length;i++){s=s.split(String.fromCharCode(chars[i])).join(" ")}while(s.indexOf("  ")!==-1){s=s.split("  ").join(" ")}s=s.trim();while(s.indexOf("#")===0){s=s.slice(1).trim()}var trim=" -.,:|•·";var changed=true;while(changed&&s.length){changed=false;if(trim.indexOf(s.charAt(0))!==-1){s=s.slice(1).trim();changed=true}if(trim.indexOf(s.charAt(s.length-1))!==-1){s=s.slice(0,s.length-1).trim();changed=true}}return s}
+    function plain(value){var s=clean(value).toLowerCase();var out="";for(var i=0;i<s.length;i++){var c=s.charAt(i);var code=s.charCodeAt(i);var keep=(code>=48&&code<=57)||(code>=97&&code<=122)||c==="+"||c==="#";out+=keep?c:" "}return clean(out)}
+    function html(value){return String(value||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll(String.fromCharCode(34),"&quot;").replaceAll("'","&#039;")}
+    function charCount(value){return Array.from(String(value||"")).length}
+    function wordList(value){var p=plain(value);return p?p.split(" ").filter(Boolean):[]}
+    function hasAny(value,list){var p=" "+plain(value)+" ";for(var i=0;i<list.length;i++){if(p.indexOf(" "+plain(list[i])+" ")!==-1){return true}}return false}
+    function exactAny(value,list){var p=plain(value);for(var i=0;i<list.length;i++){if(p===plain(list[i])){return true}}return false}
+    function mostlyNumbers(value){var p=plain(value);if(!p){return true}var digits=0;var letters=0;for(var i=0;i<p.length;i++){var code=p.charCodeAt(i);if(code>=48&&code<=57){digits++}if(code>=97&&code<=122){letters++}}return digits>0&&(letters===0||digits>letters*2)}
+    function titleCase(value){var small={and:1,or:1,the:1,of:1,for:1,to:1,in:1,with:1,a:1,an:1};var acr={seo:"SEO",ppc:"PPC",it:"IT",ai:"AI",url:"URL",faq:"FAQ",hvac:"HVAC",cfo:"CFO"};var words=wordList(value);var out=[];for(var i=0;i<words.length;i++){var w=words[i];out.push(acr[w]||(small[w]&&i>0?w:w.charAt(0).toUpperCase()+w.slice(1)))}return out.join(" ")}
+    function shortenTitle(value){var t=titleCase(clean(value).toLowerCase().replace("learn more about ","").replace("read more about ","").replace("learn about ","").replace("explore ","").replace("view ","").replace("see ",""));var rewrites={"Root Canal Therapy":"Root Canals","Social Media Marketing":"Social Media Ads","Reputation Management":"Reputation Mgmt","Website Design":"Web Design","Tax Preparation Services":"Tax Preparation","Bookkeeping Services":"Bookkeeping","Payroll Services":"Payroll"};if(rewrites[t]){t=rewrites[t]}if(charCount(t)<=TITLE_LIMIT){return t}var remove=["Comprehensive","Professional","Advanced","Affordable","Quality","Complete","Personalized","Custom","Services","Service","Treatment","Treatments","Procedures","Procedure","Solutions"];var words=t.split(" ").filter(Boolean);for(var i=0;i<remove.length;i++){if(charCount(words.join(" "))<=TITLE_LIMIT){break}var next=[];for(var j=0;j<words.length;j++){if(words[j].toLowerCase()!==remove[i].toLowerCase()){next.push(words[j])}}words=next}while(words.length>1&&charCount(words.join(" "))>TITLE_LIMIT){words.pop()}return titleCase(words.join(" "))}
+    function normalizeUrl(raw){var v=clean(raw);if(!v){throw new Error("Enter a URL first.")}var lower=v.toLowerCase();if(lower.indexOf("http://")!==0&&lower.indexOf("https://")!==0){v="https://"+v}return new URL(v).toString()}
+    function absoluteUrl(href,base){try{return new URL(href||"",base).toString()}catch(error){return base||location.href}}
+    function isAssetUrl(urlValue){try{var url=new URL(urlValue,location.href);var host=url.hostname.toLowerCase();var path=url.pathname.toLowerCase();var combined=(host+" "+path).split("/").join(" ").split("_").join(" ").split("-").join(" ").split(".").join(" ");if(host.indexOf("cdn")!==-1||host.indexOf("fastcdn")!==-1){return true}if(path.indexOf("/assets/")!==-1||path.indexOf("/uploads/")!==-1||path.indexOf("/wp-content/")!==-1){return true}if(hasAny(combined,assetWords)){return true}var endings=[".jpg",".jpeg",".png",".webp",".svg",".gif",".ico",".pdf",".css",".js",".woff",".woff2"];for(var i=0;i<endings.length;i++){if(path.slice(0-endings[i].length)===endings[i]){return true}}return false}catch(error){return false}}
+    function serviceTitleAllowed(title, context, url){title=shortenTitle(title);if(!title){return false}var words=wordList(title);if(words.length<1||words.length>5){return false}if(charCount(title)>TITLE_LIMIT){return false}if(mostlyNumbers(title)){return false}if(exactAny(title,rejectWords)||hasAny(title,assetWords)){return false}if(isAssetUrl(url||"")){return false}if(hasAny(title,sentenceWords)){return false}if(title.indexOf("?")!==-1||title.indexOf("!")!==-1){return false}var combined=title+" "+(context||"")+" "+(url||"");if(!hasAny(combined,serviceNouns)){return false}return true}
+    function serviceDescription(title,type){var lower=title.toLowerCase();if(type==="Contact"){return ["Reach our team today.","Get help with scheduling."]}if(type==="Call"){return ["Call to book a visit.","Speak with our team."]}var options1=["Explore "+lower,"Learn about "+lower,title+" options","Review this service"];var options2=["Schedule "+lower,"Request "+lower+" info","Ask about "+lower,"Contact us to schedule"];function fit(list,fallback){for(var i=0;i<list.length;i++){var s=clean(list[i]);s=s.charAt(0).toUpperCase()+s.slice(1);var last=s.charAt(s.length-1);if(last!=="."&&last!=="!"&&last!=="?"){s=s+"."}if(charCount(s)<=DESC_LIMIT){return s}}return fallback}return [fit(options1,"Review this service."),fit(options2,"Contact us to schedule.")]}
+    function parseDoc(content){var raw=String(content||"");var lower=raw.toLowerCase();if(lower.indexOf("<html")!==-1||lower.indexOf("<body")!==-1||lower.indexOf("<section")!==-1||lower.indexOf("<article")!==-1||lower.indexOf("<a ")!==-1||lower.indexOf("<h2")!==-1){return new DOMParser().parseFromString(raw,"text/html")}var doc=document.implementation.createHTMLDocument("source");var main=doc.createElement("main");var lines=raw.split(String.fromCharCode(10));for(var i=0;i<lines.length;i++){var line=clean(lines[i]);if(!line){continue}var el=doc.createElement(line.length<80?"h2":"p");el.textContent=line;main.appendChild(el)}doc.body.appendChild(main);return doc}
+    function nodeText(node){return clean(node?node.textContent||"":"")}
+    function nodeSignature(node){return clean((node.id||"")+" "+(typeof node.className==="string"?node.className:"")+" "+(node.getAttribute?(node.getAttribute("aria-label")||""):""))}
+    function findServiceSections(doc){var sections=[];var seen=[];function add(el){if(!el||seen.indexOf(el)!==-1){return}seen.push(el);sections.push(el)}doc.querySelectorAll("section,article,main,div,ul").forEach(function(el){var sig=nodeSignature(el)+" "+nodeText(el).slice(0,220);if(hasAny(sig,serviceSectionWords)){add(el)}});doc.querySelectorAll("h1,h2,h3,h4").forEach(function(h){if(hasAny(nodeText(h),serviceSectionWords)){add(h.closest("section,article,main,div")||h.parentElement);if(h.parentElement&&h.parentElement.nextElementSibling){add(h.parentElement.nextElementSibling)}}});return sections}
+    function cardTitle(card){var h=card.querySelector("h2,h3,h4,h5,strong,b");if(h){return nodeText(h)}var link=card.querySelector("a[href]");if(link){return nodeText(link)}return ""}
+    function addCandidate(list,title,url,context,score){title=shortenTitle(title);if(!serviceTitleAllowed(title,context,url)){return}list.push({title:title,url:url||state.sourceUrl,score:score||10,context:context||""})}
+    function extractServices(doc,base){doc.querySelectorAll("script,style,noscript,svg,picture,source,img").forEach(function(el){el.remove()});var list=[];var sections=findServiceSections(doc);for(var s=0;s<sections.length;s++){var section=sections[s];var sectionText=nodeText(section).slice(0,700);section.querySelectorAll("article,li,.card,[class*='card'],[class*='service'],[class*='treatment'],[class*='procedure']").forEach(function(card){var title=cardTitle(card);var link=card.querySelector("a[href]");var url=link?absoluteUrl(link.getAttribute("href"),base):base;addCandidate(list,title,url,nodeText(card).slice(0,500),14)});section.querySelectorAll("a[href]").forEach(function(link){var title=nodeText(link);var url=absoluteUrl(link.getAttribute("href"),base);if(!exactAny(title,rejectWords)&&!exactAny(title,serviceSectionWords)){addCandidate(list,title,url,sectionText,12)}});section.querySelectorAll("h2,h3,h4,h5").forEach(function(h){var title=nodeText(h);if(exactAny(title,serviceSectionWords)){return}var link=h.closest("a[href]")||(h.parentElement?h.parentElement.querySelector("a[href]"):null);var url=link?absoluteUrl(link.getAttribute("href"),base):base;addCandidate(list,title,url,sectionText,11)})}return dedupe(list).slice(0,4)}
+    function dedupe(list){var out=[];list.sort(function(a,b){return b.score-a.score||charCount(a.title)-charCount(b.title)});for(var i=0;i<list.length;i++){var p=plain(list[i].title);var duplicate=false;for(var j=0;j<out.length;j++){var op=plain(out[j].title);if(p===op||(p.length>5&&op.length>5&&(p.indexOf(op)!==-1||op.indexOf(p)!==-1))){duplicate=true;break}}if(!duplicate){out.push(list[i])}}return out}
+    function fetchEndpoints(url){var encoded=encodeURIComponent(url);var custom=byId("customProxyInput")?byId("customProxyInput").value.trim():"";var list=[];if(custom){list.push({label:"custom proxy",url:custom.indexOf("{url}")!==-1?custom.replace("{url}",encoded):custom+encoded})}list.push({label:"direct fetch",url:url});list.push({label:"Jina Reader",url:"https://r.jina.ai/"+url});list.push({label:"AllOrigins",url:"https://api.allorigins.win/raw?url="+encoded});list.push({label:"CORSProxy",url:"https://corsproxy.io/?"+encoded});return list}
+    async function fetchOne(endpoint){var controller=new AbortController();var timer=setTimeout(function(){controller.abort()},12000);try{var response=await fetch(endpoint.url,{signal:controller.signal,headers:{Accept:"text/html,text/plain,application/xhtml+xml,application/json"}});if(!response.ok){throw new Error("HTTP "+response.status)}var text=await response.text();if(endpoint.label==="AllOrigins"&&clean(text).charAt(0)==="{"){try{var json=JSON.parse(text);if(json.contents){text=json.contents}}catch(error){}}if(clean(text).length<100){throw new Error("Too little content")}return{text:text,method:endpoint.label}}finally{clearTimeout(timer)}}
+    async function fetchReliable(url){var endpoints=fetchEndpoints(url);var errors=[];for(var i=0;i<endpoints.length;i++){try{return await fetchOne(endpoints[i])}catch(error){errors.push(endpoints[i].label)}}throw new Error("All fetch routes blocked")}
+    function buildRows(services,base){var rows=[];for(var i=0;i<services.length;i++){var d=serviceDescription(services[i].title,"Service");rows.push({type:"Service",sitelink:services[i].title,description1:d[0],description2:d[1],url:services[i].url||base})}if(rows.length){var c=serviceDescription("Contact Us","Contact");rows.push({type:"Contact",sitelink:"Contact Us",description1:c[0],description2:c[1],url:base});var call=serviceDescription("Call Us Today","Call");rows.push({type:"Call",sitelink:"Call Us Today",description1:call[0],description2:call[1],url:base})}return rows}
+    function render(){var mock=byId("mockLinks");if(mock){if(!state.rows.length){mock.innerHTML="<div class='mock-link'><div class='mock-link-top'><b>Detected services appear here</b><span class='mock-type'>Ready</span></div><span>Enter a URL to scan visible service cards.</span><span>No internal fallback services are used.</span></div>"}else{mock.innerHTML=state.rows.map(function(row){return"<div class='mock-link'><div class='mock-link-top'><b>"+html(row.sitelink)+"</b><span class='mock-type'>"+html(row.type)+"</span></div><span>"+html(row.description1)+"</span><span>"+html(row.description2)+"</span></div>"}).join("")}}var snippet=byId("snippetOutput");if(snippet){var values=state.rows.filter(function(row){return row.type==="Service"}).map(function(row){return row.sitelink});snippet.innerHTML=values.length?"<b>Services:</b> <span>"+html(values.join(", "))+"</span>":"<b>Services:</b> <span>Run the builder to generate visible service values.</span>"}try{if(state.sourceUrl){var host=new URL(state.sourceUrl).hostname.replace("www.","");var label=document.querySelector(".mock-label");if(label){label.textContent="Sponsored · "+host}}}catch(error){}}
+    function setStatus(message,type,loading){var el=byId("status");if(!el){return}var cls=type==="good"?"good":type==="warn"?"warn":type==="error"?"error":"";var mark=loading?"<span class='spinner' aria-hidden='true'></span>":"<span aria-hidden='true'>"+(type==="good"?"✓":type==="warn"?"!":type==="error"?"⚠":"•")+"</span>";el.className="status show "+cls;el.innerHTML=mark+"<span>"+html(message)+"</span>"}
+    function toast(message){var el=byId("toast");if(!el){return}el.textContent=message;el.classList.add("show");setTimeout(function(){el.classList.remove("show")},1700)}
+    async function buildFromUrl(){var button=byId("buildBtn");var url;try{url=normalizeUrl(byId("urlInput").value)}catch(error){setStatus(error.message,"error",false);return}state.sourceUrl=url;state.rows=[];render();if(button){button.disabled=true}setStatus("Fetching the page and reading only the visible services section.","normal",true);try{var fetched=await fetchReliable(url);var doc=parseDoc(fetched.text);var services=extractServices(doc,url);state.rows=buildRows(services,url);render();if(services.length>=4){setStatus("Generated 4 sitelinks from visible service items only.","good",false)}else if(services.length>0){setStatus("Found "+services.length+" visible service item"+(services.length===1?"":"s")+". No guesses were added. Paste the services section if more are visible.","warn",false);byId("pasteArea").classList.add("show")}else{setStatus("No clear visible service items were found. Paste the services section or use a page with service cards in the HTML.","warn",false);byId("pasteArea").classList.add("show")}}catch(error){setStatus("The site blocked fetching. Paste the services section or add a proxy endpoint.","warn",false);byId("pasteArea").classList.add("show")}finally{if(button){button.disabled=false}}}
+    function analyzePasted(){var content=(byId("manualContent")&&byId("manualContent").value.trim())||(byId("modalContent")&&byId("modalContent").value.trim())||"";if(!content){setStatus("Paste page text or HTML first.","error",false);return}var base=state.sourceUrl||location.href;try{base=normalizeUrl(byId("urlInput").value||base)}catch(error){}var doc=parseDoc(content);var services=extractServices(doc,base);state.sourceUrl=base;state.rows=buildRows(services,base);render();if(services.length>=4){setStatus("Generated 4 sitelinks from pasted visible service items.","good",false)}else{setStatus("Found "+services.length+" visible service item"+(services.length===1?"":"s")+" in pasted content. No guesses were added.",services.length?"warn":"error",false)}}
+    function rowsToText(){var lines=[];for(var i=0;i<state.rows.length;i++){var r=state.rows[i];lines.push(String(i+1)+". "+r.type);lines.push("Sitelink: "+r.sitelink+" ("+charCount(r.sitelink)+"/25)");lines.push("Description 1: "+r.description1+" ("+charCount(r.description1)+"/35)");lines.push("Description 2: "+r.description2+" ("+charCount(r.description2)+"/35)");lines.push("")}var snippet=byId("snippetOutput")?byId("snippetOutput").innerText.trim():"";if(snippet){lines.push("Structured snippets: "+snippet)}return lines.join(String.fromCharCode(10))}
+    function rowsToCsv(){var quote=String.fromCharCode(34);function esc(value){return quote+String(value||"").replaceAll(quote,quote+quote)+quote}var rows=[["Type","Sitelink","Sitelink Characters","Description 1","Description 1 Characters","Description 2","Description 2 Characters"]];for(var i=0;i<state.rows.length;i++){var r=state.rows[i];rows.push([r.type,r.sitelink,charCount(r.sitelink),r.description1,charCount(r.description1),r.description2,charCount(r.description2)])}return rows.map(function(row){return row.map(esc).join(",")}).join(String.fromCharCode(10))}
+    async function copyText(text,message){if(!clean(text)){toast("Nothing to copy yet");return}try{await navigator.clipboard.writeText(text)}catch(error){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}toast(message)}
+    function downloadCsv(){if(!state.rows.length){toast("Nothing to download yet");return}var blob=new Blob([rowsToCsv()],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="google-ads-sitelinks.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("CSV downloaded")}
+    byId("buildBtn").addEventListener("click",buildFromUrl);byId("urlInput").addEventListener("keydown",function(event){if(event.key==="Enter"){buildFromUrl()}});byId("analyzePasteBtn").addEventListener("click",analyzePasted);byId("openPasteBtn").addEventListener("click",function(){byId("pasteModal").classList.add("show")});byId("closePasteBtn").addEventListener("click",function(){byId("pasteModal").classList.remove("show")});byId("pasteModal").addEventListener("click",function(event){if(event.target.id==="pasteModal"){byId("pasteModal").classList.remove("show")}});byId("analyzeModalBtn").addEventListener("click",function(){analyzePasted();byId("pasteModal").classList.remove("show")});byId("copyAllBtn").addEventListener("click",function(){copyText(rowsToText(),"Copied all fields")});byId("copyCsvBtn").addEventListener("click",function(){copyText(rowsToCsv(),"Copied CSV")});byId("downloadCsvBtn").addEventListener("click",downloadCsv);byId("copySnippetsBtn").addEventListener("click",function(){copyText(byId("snippetOutput").innerText.trim(),"Copied snippets")});render();
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Ads Sitelink Builder</title>
+  <meta name="description" content="Build Google Ads sitelinks and structured snippets from visible services on a landing page.">
+  <style>
+    :root{color-scheme:light dark;--bg:#f5f7fb;--bg2:#eef3ff;--text:#11131a;--muted:#687181;--line:rgba(20,25,36,.13);--glass:rgba(255,255,255,.65);--glassStrong:rgba(255,255,255,.84);--accent:#007aff;--accent2:#5856d6;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--shadow:0 24px 80px rgba(41,51,80,.16);--softShadow:0 16px 50px rgba(41,51,80,.11);--blur:blur(24px) saturate(180%);--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    @media (prefers-color-scheme:dark){:root{--bg:#08090d;--bg2:#121827;--text:#f6f7fb;--muted:#a8afbd;--line:rgba(255,255,255,.12);--glass:rgba(22,26,35,.62);--glassStrong:rgba(28,32,42,.84);--shadow:0 24px 80px rgba(0,0,0,.38);--softShadow:0 16px 50px rgba(0,0,0,.28)}}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);background:radial-gradient(circle at 12% 10%,rgba(0,122,255,.28),transparent 28%),radial-gradient(circle at 86% 8%,rgba(175,82,222,.24),transparent 26%),radial-gradient(circle at 65% 80%,rgba(52,199,89,.16),transparent 30%),linear-gradient(135deg,var(--bg),var(--bg2));overflow-x:hidden}body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(circle at center,black,transparent 74%)}
+    .shell{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:28px 0 58px}.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}.brand,.pill,.hero-card,.panel,.preview-card,.modal-card{border:1px solid var(--line);background:var(--glass);backdrop-filter:var(--blur);box-shadow:var(--softShadow)}.brand{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:-.02em}.brand-mark{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 30px rgba(0,122,255,.32)}.pill{border-radius:999px;padding:9px 13px;color:var(--muted);font-size:13px;white-space:nowrap}.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:28px;align-items:stretch;margin-bottom:24px}.hero-card,.preview-card,.panel,.modal-card{border-radius:30px;box-shadow:var(--shadow)}.hero-card{padding:clamp(28px,5vw,54px);position:relative;overflow:hidden}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(52,199,89,.13)}h1{margin:0;max-width:760px;font-size:clamp(40px,6vw,76px);line-height:.92;letter-spacing:-.07em}.subhead{max-width:690px;margin:22px 0 0;color:var(--muted);font-size:clamp(16px,2vw,19px);line-height:1.55}.composer{margin-top:30px;display:grid;gap:14px;position:relative;z-index:1}.input-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:24px;background:var(--glassStrong);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}input,textarea,button{font:inherit}input[type=url],input[type=text],textarea{width:100%;border:0;outline:none;color:var(--text);background:transparent}input[type=url]{min-height:48px;padding:0 14px;font-size:16px}textarea{resize:vertical;min-height:110px;padding:12px;line-height:1.4;border-radius:16px;background:rgba(127,127,127,.08);border:1px solid var(--line)}.btn{border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:18px;padding:14px 18px;min-height:48px;font-weight:900;letter-spacing:-.01em;box-shadow:0 14px 34px rgba(0,122,255,.26);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease;white-space:nowrap}.btn:hover{transform:translateY(-1px);box-shadow:0 18px 42px rgba(0,122,255,.34)}.btn:active{transform:translateY(1px) scale(.99)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn.ghost,.btn.secondary{color:var(--text);background:rgba(127,127,127,.09);border:1px solid var(--line);box-shadow:none}.status{display:none;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(127,127,127,.08);color:var(--muted);font-size:14px;line-height:1.4}.status.show{display:flex}.status.good{color:var(--green);background:rgba(52,199,89,.08);border-color:rgba(52,199,89,.22)}.status.warn{color:var(--orange);background:rgba(255,149,0,.09);border-color:rgba(255,149,0,.24)}.status.error{color:var(--red);background:rgba(255,59,48,.08);border-color:rgba(255,59,48,.22)}.spinner{width:16px;height:16px;border-radius:999px;border:2px solid currentColor;border-right-color:transparent;margin-top:2px;flex:0 0 auto;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.mini-card{padding:16px;border-radius:22px;background:rgba(255,255,255,.42);border:1px solid var(--line)}@media (prefers-color-scheme:dark){.mini-card{background:rgba(255,255,255,.06)}}.mini-card strong{display:block;font-size:28px;letter-spacing:-.05em;line-height:1;margin-bottom:7px}.mini-card span{color:var(--muted);font-size:13px;line-height:1.3}.preview-card{padding:24px;display:flex;flex-direction:column;gap:16px;min-height:100%}.glass-window{flex:1;border:1px solid var(--line);background:var(--glassStrong);border-radius:26px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}.window-top{display:flex;align-items:center;gap:7px;padding:14px;border-bottom:1px solid var(--line)}.light{width:11px;height:11px;border-radius:50%;background:#ff5f57}.light:nth-child(2){background:#ffbd2e}.light:nth-child(3){background:#28c840}.ad-mock{padding:22px}.mock-label{color:var(--muted);font-size:12px;margin-bottom:8px}.mock-title{font-size:22px;font-weight:900;letter-spacing:-.03em;color:#1a0dab;margin-bottom:8px}@media (prefers-color-scheme:dark){.mock-title{color:#8ab4f8}}.mock-desc{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:16px}.mock-links{display:grid;grid-template-columns:1fr;gap:10px}.mock-link{padding:15px;border-radius:18px;border:1px solid var(--line);background:rgba(127,127,127,.08)}.mock-link-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.mock-link b{display:block;color:#1a0dab;font-size:15px;line-height:1.2}@media (prefers-color-scheme:dark){.mock-link b{color:#8ab4f8}}.mock-type{flex:0 0 auto;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(127,127,127,.08);padding:4px 8px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}.mock-link span:not(.mock-type){display:block;color:var(--muted);font-size:13px;line-height:1.35}.mock-link span:not(.mock-type)+span{margin-top:4px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:stretch}.toolbar .btn{flex:1 1 120px;min-height:42px;padding:10px 13px;border-radius:14px}.notice-list{display:grid;gap:10px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:1.45}.notice-list li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}.panel{padding:22px;margin-bottom:20px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.panel-title{margin:0;font-size:22px;letter-spacing:-.04em}.panel-subtitle{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}.snippet-output{padding:16px;border:1px solid var(--line);border-radius:20px;background:rgba(127,127,127,.08);line-height:1.5}.snippet-output span{color:var(--muted)}.paste-area{display:none;gap:12px;margin-top:12px}.paste-area.show{display:grid}details.reliability{border:1px solid var(--line);background:rgba(127,127,127,.07);border-radius:18px;padding:12px 14px;color:var(--muted);font-size:13px;line-height:1.45}details.reliability summary{cursor:pointer;font-weight:900;color:var(--text)}details.reliability .inner{display:grid;gap:10px;margin-top:12px}details.reliability input{min-height:42px;border:1px solid var(--line);border-radius:14px;background:rgba(127,127,127,.08);padding:0 12px;color:var(--text)}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;border:1px solid var(--line);background:var(--glassStrong);backdrop-filter:var(--blur);border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);font-weight:900;z-index:30;transition:opacity .2s ease,transform .2s ease}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.24);backdrop-filter:blur(18px);z-index:40}.modal.show{display:grid}.modal-card{width:min(760px,100%);padding:22px}.modal-card textarea{min-height:260px}@media (max-width:900px){.hero{grid-template-columns:1fr}.mini-grid{grid-template-columns:1fr}}@media (max-width:640px){.shell{width:min(100% - 20px,1180px);padding-top:14px}.nav{align-items:flex-start;margin-bottom:18px}.pill{display:none}.hero-card,.preview-card,.panel{border-radius:24px;padding:18px}.input-row{grid-template-columns:1fr;border-radius:22px}.btn{width:100%}h1{font-size:44px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="nav" aria-label="Top navigation">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">↗</div><span>Ads Sitelink Builder</span></div>
+      <div class="pill">Simple extraction · actual visible services only</div>
+    </nav>
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="hero-card">
+        <div class="eyebrow"><span class="dot"></span> Google Ads utility</div>
+        <h1 id="pageTitle">Turn a services section into clean sitelinks.</h1>
+        <p class="subhead">Paste a landing page or services page URL. This version uses a much simpler approach: find the visible Services/Treatments/What We Offer section, pull short service-card titles only, and stop. No internal fallback services. No broad guessing.</p>
+        <div class="composer">
+          <div class="input-row">
+            <input id="urlInput" type="url" autocomplete="url" placeholder="https://example.com/services" aria-label="Website URL">
+            <button id="buildBtn" class="btn">Build sitelinks</button>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+          <details class="reliability">
+            <summary>Reliability settings</summary>
+            <div class="inner">
+              <div>The app tries a small fetch chain. For best results, use pages where the services section is visible in the HTML. For locked pages, paste the services section or add a proxy endpoint.</div>
+              <input id="customProxyInput" type="text" placeholder="Optional proxy endpoint, e.g. https://your-worker.example.com/?url=">
+            </div>
+          </details>
+          <div class="paste-area" id="pasteArea">
+            <textarea id="manualContent" placeholder="Paste the visible services section or page HTML here. Then click Analyze pasted content."></textarea>
+            <button id="analyzePasteBtn" class="btn secondary">Analyze pasted content</button>
+          </div>
+        </div>
+        <div class="mini-grid" aria-label="Limits summary">
+          <div class="mini-card"><strong>25</strong><span>Sitelink text character limit</span></div>
+          <div class="mini-card"><strong>35</strong><span>Description character limit</span></div>
+          <div class="mini-card"><strong>4+2</strong><span>Four services, contact, and call</span></div>
+        </div>
+      </div>
+      <aside class="preview-card panel" aria-label="Ad preview">
+        <div class="glass-window">
+          <div class="window-top"><span class="light"></span><span class="light"></span><span class="light"></span></div>
+          <div class="ad-mock">
+            <div class="mock-label">Sponsored · example.com</div>
+            <div class="mock-title">Professional Services Near You</div>
+            <div class="mock-desc">Find relevant service options and contact the team when you are ready to schedule.</div>
+            <div class="mock-links" id="mockLinks">
+              <div class="mock-link"><div class="mock-link-top"><b>Detected services appear here</b><span class="mock-type">Ready</span></div><span>Enter a URL to scan visible service cards.</span><span>No internal fallback services are used.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar" aria-label="Output actions">
+          <button class="btn ghost" id="openPasteBtn">Paste content</button>
+          <button class="btn ghost" id="copyAllBtn">Copy all</button>
+          <button class="btn ghost" id="copyCsvBtn">Copy CSV</button>
+          <button class="btn ghost" id="downloadCsvBtn">Download CSV</button>
+        </div>
+        <ul class="notice-list">
+          <li><span>✓</span><span>Only visible service-card/link/heading titles become sitelinks.</span></li>
+          <li><span>✓</span><span>If the page does not expose services clearly, the tool returns fewer results instead of guessing.</span></li>
+          <li><span>!</span><span>For highest accuracy, paste the services section when the site hides content behind scripts.</span></li>
+        </ul>
+      </aside>
+    </section>
+    <section class="panel" aria-labelledby="snippetsTitle">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="snippetsTitle">Structured snippets</h2>
+          <p class="panel-subtitle">Built only from detected visible service titles. Header: Services.</p>
+        </div>
+        <button class="btn ghost" id="copySnippetsBtn">Copy snippets</button>
+      </div>
+      <div class="snippet-output" id="snippetOutput"><b>Services:</b> <span>Run the builder to generate visible service values.</span></div>
+    </section>
+  </main>
+  <div class="modal" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="modal-card">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="pasteTitle">Paste page content</h2>
+          <p class="panel-subtitle">Paste the visible services section or HTML. This bypasses fetch/CORS issues.</p>
+        </div>
+        <button class="btn ghost" id="closePasteBtn">Close</button>
+      </div>
+      <textarea id="modalContent" placeholder="Paste page text or HTML here..."></textarea>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn secondary" id="analyzeModalBtn">Analyze pasted content</button></div>
+    </div>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+  <script>
+    var TITLE_LIMIT = 25;
+    var DESC_LIMIT = 35;
+    var state = { sourceUrl: "", rows: [] };
+    var serviceSectionWords = ["services","our services","treatments","our treatments","procedures","what we offer","care options","specialties","solutions","we offer"];
+    var serviceNouns = ["accounting","bookkeeping","payroll","tax","tax planning","tax preparation","advisory","audit","assurance","cfo","consulting","cleaning","exam","exams","implant","implants","whitening","crown","crowns","veneer","veneers","braces","invisalign","emergency","cosmetic","restorative","preventive","orthodontic","orthodontics","periodontal","pediatric","sedation","root canal","extraction","extractions","denture","dentures","bridge","bridges","filling","fillings","bonding","hygiene","dentistry","dental","oral surgery","aligners","wellness","vaccination","vaccinations","vaccine","vaccines","spay","neuter","surgery","diagnostics","microchipping","parasite","grooming","boarding","euthanasia","nutrition","repair","installation","maintenance","roofing","plumbing","electrical","hvac","landscaping","seo","ppc","marketing","advertising","website design","web design","reputation","social media","email marketing","content marketing"];
+    var rejectWords = ["home","about","about us","learn more","read more","view more","view details","more info","click here","contact","contact us","call","call us","appointment","appointments","schedule","request","book","parking","hours","directions","map","reviews","testimonials","blog","gallery","forms","insurance","financing","payment","privacy","terms","sitemap","accessibility","careers","jobs","newsletter","facebook","instagram","youtube","linkedin","tiktok","yelp","office","location","locations","team","staff","doctor","doctors","provider","providers"];
+    var assetWords = ["jpg","jpeg","png","webp","svg","gif","ico","pdf","css","js","woff","woff2","cdn","fastcdn","asset","assets","upload","uploads","wp content","icon","logo","img","image","sprite"];
+    var sentenceWords = ["you","your","we","our","can","will","help","trusted","affordable","quality","best","near","nearby","today","welcome","provide","provides","offering","serving","looking"];
 
-  <div class="cards" id="sitelinkCards"></div>
-
-  <div class="section-head">
-    <h2>Structured Snippets</h2>
-  </div>
-
-  <div class="output-card">
-    <h3>Services</h3>
-    <div id="snippetValues"></div>
-    <button class="copy-btn" onclick="copySnippets()">Copy Snippets</button>
-  </div>
-
-</section>
-
-</main>
-
-<footer class="footer">
-  Auto‑generated sitelinks & snippets — built with your design system.
-</footer>
-
-<script>
-/* ————————————————————————————————
-   FETCH + EXTRACTION LOGIC
-———————————————————————————————— */
-
-async function generate() {
-  const domain = document.getElementById("domainInput").value.trim();
-  if (!domain) return alert("Enter a domain first.");
-
-  document.getElementById("extractPanel").style.display = "block";
-  document.getElementById("statusText").innerText = "Fetching website…";
-
-  let html = "";
-  try {
-    html = await fetch("https://" + domain).then(r => r.text());
-  } catch {
-    document.getElementById("statusText").innerText = "Direct fetch blocked. Using proxy…";
-    html = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://" + domain)).then(r => r.text());
-  }
-
-  document.getElementById("statusText").innerText = "Extracting service keywords…";
-
-  const doc = new DOMParser().parseFromString(html, "text/html");
-
-  const textNodes = [
-    ...doc.querySelectorAll("a, li, button, h1, h2, h3, h4, p")
-  ].map(el => el.innerText.trim()).filter(t => t.length > 3);
-
-  const serviceKeywords = extractServices(textNodes);
-
-  displayServices(serviceKeywords);
-  generateOutputs(serviceKeywords);
-}
-
-/* ————————————————————————————————
-   SERVICE EXTRACTION
-———————————————————————————————— */
-function extractServices(texts) {
-  const common = [
-    "repair","install","installation","service","services","consulting","design",
-    "cleaning","maintenance","support","solutions","management","inspection",
-    "treatment","coaching","training","development","marketing","strategy"
-  ];
-
-  const found = [];
-
-  texts.forEach(t => {
-    common.forEach(c => {
-      if (t.toLowerCase().includes(c) && t.length < 60) {
-        found.push(t);
-      }
-    });
-  });
-
-  return [...new Set(found)].slice(0, 12);
-}
-
-/* ————————————————————————————————
-   DISPLAY SERVICE PILLS
-———————————————————————————————— */
-function displayServices(list) {
-  const container = document.getElementById("servicePills");
-  container.innerHTML = "";
-  list.forEach(s => {
-    const pill = document.createElement("div");
-    pill.className = "pill";
-    pill.innerText = s;
-    container.appendChild(pill);
-  });
-}
-
-/* ————————————————————————————————
-   GENERATE SITELINKS + SNIPPETS
-———————————————————————————————— */
-function generateOutputs(services) {
-  document.getElementById("outputSection").style.display = "block";
-
-  const sitelinks = [];
-  const serviceTitles = services.slice(0, 4).map(s => truncate(s, 25));
-  const contactTitles = ["Contact Us", "Get in Touch"].map(s => truncate(s, 25));
-
-  const descriptions = services.slice(0, 6).map(s => truncate("Learn about " + s, 35));
-
-  const allTitles = [...serviceTitles, ...contactTitles];
-
-  const container = document.getElementById("sitelinkCards");
-  container.innerHTML = "";
-
-  allTitles.forEach((title, i) => {
-    const card = document.createElement("div");
-    card.className = "output-card";
-    card.innerHTML = `
-      <h3>${title}</h3>
-      <p>${descriptions[i] || "Learn more today."}</p>
-      <button class="copy-btn" onclick="copyText('${title} — ${descriptions[i]}')">Copy</button>
-    `;
-    container.appendChild(card);
-  });
-
-  const snippetContainer = document.getElementById("snippetValues");
-  snippetContainer.innerHTML = services.slice(0, 8).map(s => truncate(s, 20)).join(", ");
-}
-
-/* ————————————————————————————————
-   UTILITIES
-———————————————————————————————— */
-function truncate(str, max) {
-  return str.length > max ? str.slice(0, max - 1) + "…" : str;
-}
-
-function copyText(text) {
-  navigator.clipboard.writeText(text);
-  alert("Copied!");
-}
-
-function copySnippets() {
-  const text = document.getElementById("snippetValues").innerText;
-  navigator.clipboard.writeText(text);
-  alert("Snippets copied!");
-}
-</script>
-
+    function byId(id){return document.getElementById(id)}
+    function clean(value){var s=String(value||"");var chars=[9,10,13,160];for(var i=0;i<chars.length;i++){s=s.split(String.fromCharCode(chars[i])).join(" ")}while(s.indexOf("  ")!==-1){s=s.split("  ").join(" ")}s=s.trim();while(s.indexOf("#")===0){s=s.slice(1).trim()}var trim=" -.,:|•·";var changed=true;while(changed&&s.length){changed=false;if(trim.indexOf(s.charAt(0))!==-1){s=s.slice(1).trim();changed=true}if(trim.indexOf(s.charAt(s.length-1))!==-1){s=s.slice(0,s.length-1).trim();changed=true}}return s}
+    function plain(value){var s=clean(value).toLowerCase();var out="";for(var i=0;i<s.length;i++){var c=s.charAt(i);var code=s.charCodeAt(i);var keep=(code>=48&&code<=57)||(code>=97&&code<=122)||c==="+"||c==="#";out+=keep?c:" "}return clean(out)}
+    function html(value){return String(value||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll(String.fromCharCode(34),"&quot;").replaceAll("'","&#039;")}
+    function charCount(value){return Array.from(String(value||"")).length}
+    function wordList(value){var p=plain(value);return p?p.split(" ").filter(Boolean):[]}
+    function hasAny(value,list){var p=" "+plain(value)+" ";for(var i=0;i<list.length;i++){if(p.indexOf(" "+plain(list[i])+" ")!==-1){return true}}return false}
+    function exactAny(value,list){var p=plain(value);for(var i=0;i<list.length;i++){if(p===plain(list[i])){return true}}return false}
+    function mostlyNumbers(value){var p=plain(value);if(!p){return true}var digits=0;var letters=0;for(var i=0;i<p.length;i++){var code=p.charCodeAt(i);if(code>=48&&code<=57){digits++}if(code>=97&&code<=122){letters++}}return digits>0&&(letters===0||digits>letters*2)}
+    function titleCase(value){var small={and:1,or:1,the:1,of:1,for:1,to:1,in:1,with:1,a:1,an:1};var acr={seo:"SEO",ppc:"PPC",it:"IT",ai:"AI",url:"URL",faq:"FAQ",hvac:"HVAC",cfo:"CFO"};var words=wordList(value);var out=[];for(var i=0;i<words.length;i++){var w=words[i];out.push(acr[w]||(small[w]&&i>0?w:w.charAt(0).toUpperCase()+w.slice(1)))}return out.join(" ")}
+    function shortenTitle(value){var t=titleCase(clean(value).toLowerCase().replace("learn more about ","").replace("read more about ","").replace("learn about ","").replace("explore ","").replace("view ","").replace("see ",""));var rewrites={"Root Canal Therapy":"Root Canals","Social Media Marketing":"Social Media Ads","Reputation Management":"Reputation Mgmt","Website Design":"Web Design","Tax Preparation Services":"Tax Preparation","Bookkeeping Services":"Bookkeeping","Payroll Services":"Payroll"};if(rewrites[t]){t=rewrites[t]}if(charCount(t)<=TITLE_LIMIT){return t}var remove=["Comprehensive","Professional","Advanced","Affordable","Quality","Complete","Personalized","Custom","Services","Service","Treatment","Treatments","Procedures","Procedure","Solutions"];var words=t.split(" ").filter(Boolean);for(var i=0;i<remove.length;i++){if(charCount(words.join(" "))<=TITLE_LIMIT){break}var next=[];for(var j=0;j<words.length;j++){if(words[j].toLowerCase()!==remove[i].toLowerCase()){next.push(words[j])}}words=next}while(words.length>1&&charCount(words.join(" "))>TITLE_LIMIT){words.pop()}return titleCase(words.join(" "))}
+    function normalizeUrl(raw){var v=clean(raw);if(!v){throw new Error("Enter a URL first.")}var lower=v.toLowerCase();if(lower.indexOf("http://")!==0&&lower.indexOf("https://")!==0){v="https://"+v}return new URL(v).toString()}
+    function absoluteUrl(href,base){try{return new URL(href||"",base).toString()}catch(error){return base||location.href}}
+    function isAssetUrl(urlValue){try{var url=new URL(urlValue,location.href);var host=url.hostname.toLowerCase();var path=url.pathname.toLowerCase();var combined=(host+" "+path).split("/").join(" ").split("_").join(" ").split("-").join(" ").split(".").join(" ");if(host.indexOf("cdn")!==-1||host.indexOf("fastcdn")!==-1){return true}if(path.indexOf("/assets/")!==-1||path.indexOf("/uploads/")!==-1||path.indexOf("/wp-content/")!==-1){return true}if(hasAny(combined,assetWords)){return true}var endings=[".jpg",".jpeg",".png",".webp",".svg",".gif",".ico",".pdf",".css",".js",".woff",".woff2"];for(var i=0;i<endings.length;i++){if(path.slice(0-endings[i].length)===endings[i]){return true}}return false}catch(error){return false}}
+    function serviceTitleAllowed(title, context, url){title=shortenTitle(title);if(!title){return false}var words=wordList(title);if(words.length<1||words.length>5){return false}if(charCount(title)>TITLE_LIMIT){return false}if(mostlyNumbers(title)){return false}if(exactAny(title,rejectWords)||hasAny(title,assetWords)){return false}if(isAssetUrl(url||"")){return false}if(hasAny(title,sentenceWords)){return false}if(title.indexOf("?")!==-1||title.indexOf("!")!==-1){return false}var combined=title+" "+(context||"")+" "+(url||"");if(!hasAny(combined,serviceNouns)){return false}return true}
+    function serviceDescription(title,type){var lower=title.toLowerCase();if(type==="Contact"){return ["Reach our team today.","Get help with scheduling."]}if(type==="Call"){return ["Call to book a visit.","Speak with our team."]}var options1=["Explore "+lower,"Learn about "+lower,title+" options","Review this service"];var options2=["Schedule "+lower,"Request "+lower+" info","Ask about "+lower,"Contact us to schedule"];function fit(list,fallback){for(var i=0;i<list.length;i++){var s=clean(list[i]);s=s.charAt(0).toUpperCase()+s.slice(1);var last=s.charAt(s.length-1);if(last!=="."&&last!=="!"&&last!=="?"){s=s+"."}if(charCount(s)<=DESC_LIMIT){return s}}return fallback}return [fit(options1,"Review this service."),fit(options2,"Contact us to schedule.")]}
+    function parseDoc(content){var raw=String(content||"");var lower=raw.toLowerCase();if(lower.indexOf("<html")!==-1||lower.indexOf("<body")!==-1||lower.indexOf("<section")!==-1||lower.indexOf("<article")!==-1||lower.indexOf("<a ")!==-1||lower.indexOf("<h2")!==-1){return new DOMParser().parseFromString(raw,"text/html")}var doc=document.implementation.createHTMLDocument("source");var main=doc.createElement("main");var lines=raw.split(String.fromCharCode(10));for(var i=0;i<lines.length;i++){var line=clean(lines[i]);if(!line){continue}var el=doc.createElement(line.length<80?"h2":"p");el.textContent=line;main.appendChild(el)}doc.body.appendChild(main);return doc}
+    function nodeText(node){return clean(node?node.textContent||"":"")}
+    function nodeSignature(node){return clean((node.id||"")+" "+(typeof node.className==="string"?node.className:"")+" "+(node.getAttribute?(node.getAttribute("aria-label")||""):""))}
+    function findServiceSections(doc){var sections=[];var seen=[];function add(el){if(!el||seen.indexOf(el)!==-1){return}seen.push(el);sections.push(el)}doc.querySelectorAll("section,article,main,div,ul").forEach(function(el){var sig=nodeSignature(el)+" "+nodeText(el).slice(0,220);if(hasAny(sig,serviceSectionWords)){add(el)}});doc.querySelectorAll("h1,h2,h3,h4").forEach(function(h){if(hasAny(nodeText(h),serviceSectionWords)){add(h.closest("section,article,main,div")||h.parentElement);if(h.parentElement&&h.parentElement.nextElementSibling){add(h.parentElement.nextElementSibling)}}});return sections}
+    function cardTitle(card){var h=card.querySelector("h2,h3,h4,h5,strong,b");if(h){return nodeText(h)}var link=card.querySelector("a[href]");if(link){return nodeText(link)}return ""}
+    function addCandidate(list,title,url,context,score){title=shortenTitle(title);if(!serviceTitleAllowed(title,context,url)){return}list.push({title:title,url:url||state.sourceUrl,score:score||10,context:context||""})}
+    function extractServices(doc,base){doc.querySelectorAll("script,style,noscript,svg,picture,source,img").forEach(function(el){el.remove()});var list=[];var sections=findServiceSections(doc);for(var s=0;s<sections.length;s++){var section=sections[s];var sectionText=nodeText(section).slice(0,700);section.querySelectorAll("article,li,.card,[class*='card'],[class*='service'],[class*='treatment'],[class*='procedure']").forEach(function(card){var title=cardTitle(card);var link=card.querySelector("a[href]");var url=link?absoluteUrl(link.getAttribute("href"),base):base;addCandidate(list,title,url,nodeText(card).slice(0,500),14)});section.querySelectorAll("a[href]").forEach(function(link){var title=nodeText(link);var url=absoluteUrl(link.getAttribute("href"),base);if(!exactAny(title,rejectWords)&&!exactAny(title,serviceSectionWords)){addCandidate(list,title,url,sectionText,12)}});section.querySelectorAll("h2,h3,h4,h5").forEach(function(h){var title=nodeText(h);if(exactAny(title,serviceSectionWords)){return}var link=h.closest("a[href]")||(h.parentElement?h.parentElement.querySelector("a[href]"):null);var url=link?absoluteUrl(link.getAttribute("href"),base):base;addCandidate(list,title,url,sectionText,11)})}return dedupe(list).slice(0,4)}
+    function dedupe(list){var out=[];list.sort(function(a,b){return b.score-a.score||charCount(a.title)-charCount(b.title)});for(var i=0;i<list.length;i++){var p=plain(list[i].title);var duplicate=false;for(var j=0;j<out.length;j++){var op=plain(out[j].title);if(p===op||(p.length>5&&op.length>5&&(p.indexOf(op)!==-1||op.indexOf(p)!==-1))){duplicate=true;break}}if(!duplicate){out.push(list[i])}}return out}
+    function fetchEndpoints(url){var encoded=encodeURIComponent(url);var custom=byId("customProxyInput")?byId("customProxyInput").value.trim():"";var list=[];if(custom){list.push({label:"custom proxy",url:custom.indexOf("{url}")!==-1?custom.replace("{url}",encoded):custom+encoded})}list.push({label:"direct fetch",url:url});list.push({label:"Jina Reader",url:"https://r.jina.ai/"+url});list.push({label:"AllOrigins",url:"https://api.allorigins.win/raw?url="+encoded});list.push({label:"CORSProxy",url:"https://corsproxy.io/?"+encoded});return list}
+    async function fetchOne(endpoint){var controller=new AbortController();var timer=setTimeout(function(){controller.abort()},12000);try{var response=await fetch(endpoint.url,{signal:controller.signal,headers:{Accept:"text/html,text/plain,application/xhtml+xml,application/json"}});if(!response.ok){throw new Error("HTTP "+response.status)}var text=await response.text();if(endpoint.label==="AllOrigins"&&clean(text).charAt(0)==="{"){try{var json=JSON.parse(text);if(json.contents){text=json.contents}}catch(error){}}if(clean(text).length<100){throw new Error("Too little content")}return{text:text,method:endpoint.label}}finally{clearTimeout(timer)}}
+    async function fetchReliable(url){var endpoints=fetchEndpoints(url);var errors=[];for(var i=0;i<endpoints.length;i++){try{return await fetchOne(endpoints[i])}catch(error){errors.push(endpoints[i].label)}}throw new Error("All fetch routes blocked")}
+    function buildRows(services,base){var rows=[];for(var i=0;i<services.length;i++){var d=serviceDescription(services[i].title,"Service");rows.push({type:"Service",sitelink:services[i].title,description1:d[0],description2:d[1],url:services[i].url||base})}if(rows.length){var c=serviceDescription("Contact Us","Contact");rows.push({type:"Contact",sitelink:"Contact Us",description1:c[0],description2:c[1],url:base});var call=serviceDescription("Call Us Today","Call");rows.push({type:"Call",sitelink:"Call Us Today",description1:call[0],description2:call[1],url:base})}return rows}
+    function render(){var mock=byId("mockLinks");if(mock){if(!state.rows.length){mock.innerHTML="<div class='mock-link'><div class='mock-link-top'><b>Detected services appear here</b><span class='mock-type'>Ready</span></div><span>Enter a URL to scan visible service cards.</span><span>No internal fallback services are used.</span></div>"}else{mock.innerHTML=state.rows.map(function(row){return"<div class='mock-link'><div class='mock-link-top'><b>"+html(row.sitelink)+"</b><span class='mock-type'>"+html(row.type)+"</span></div><span>"+html(row.description1)+"</span><span>"+html(row.description2)+"</span></div>"}).join("")}}var snippet=byId("snippetOutput");if(snippet){var values=state.rows.filter(function(row){return row.type==="Service"}).map(function(row){return row.sitelink});snippet.innerHTML=values.length?"<b>Services:</b> <span>"+html(values.join(", "))+"</span>":"<b>Services:</b> <span>Run the builder to generate visible service values.</span>"}try{if(state.sourceUrl){var host=new URL(state.sourceUrl).hostname.replace("www.","");var label=document.querySelector(".mock-label");if(label){label.textContent="Sponsored · "+host}}}catch(error){}}
+    function setStatus(message,type,loading){var el=byId("status");if(!el){return}var cls=type==="good"?"good":type==="warn"?"warn":type==="error"?"error":"";var mark=loading?"<span class='spinner' aria-hidden='true'></span>":"<span aria-hidden='true'>"+(type==="good"?"✓":type==="warn"?"!":type==="error"?"⚠":"•")+"</span>";el.className="status show "+cls;el.innerHTML=mark+"<span>"+html(message)+"</span>"}
+    function toast(message){var el=byId("toast");if(!el){return}el.textContent=message;el.classList.add("show");setTimeout(function(){el.classList.remove("show")},1700)}
+    async function buildFromUrl(){var button=byId("buildBtn");var url;try{url=normalizeUrl(byId("urlInput").value)}catch(error){setStatus(error.message,"error",false);return}state.sourceUrl=url;state.rows=[];render();if(button){button.disabled=true}setStatus("Fetching the page and reading only the visible services section.","normal",true);try{var fetched=await fetchReliable(url);var doc=parseDoc(fetched.text);var services=extractServices(doc,url);state.rows=buildRows(services,url);render();if(services.length>=4){setStatus("Generated 4 sitelinks from visible service items only.","good",false)}else if(services.length>0){setStatus("Found "+services.length+" visible service item"+(services.length===1?"":"s")+". No guesses were added. Paste the services section if more are visible.","warn",false);byId("pasteArea").classList.add("show")}else{setStatus("No clear visible service items were found. Paste the services section or use a page with service cards in the HTML.","warn",false);byId("pasteArea").classList.add("show")}}catch(error){setStatus("The site blocked fetching. Paste the services section or add a proxy endpoint.","warn",false);byId("pasteArea").classList.add("show")}finally{if(button){button.disabled=false}}}
+    function analyzePasted(){var content=(byId("manualContent")&&byId("manualContent").value.trim())||(byId("modalContent")&&byId("modalContent").value.trim())||"";if(!content){setStatus("Paste page text or HTML first.","error",false);return}var base=state.sourceUrl||location.href;try{base=normalizeUrl(byId("urlInput").value||base)}catch(error){}var doc=parseDoc(content);var services=extractServices(doc,base);state.sourceUrl=base;state.rows=buildRows(services,base);render();if(services.length>=4){setStatus("Generated 4 sitelinks from pasted visible service items.","good",false)}else{setStatus("Found "+services.length+" visible service item"+(services.length===1?"":"s")+" in pasted content. No guesses were added.",services.length?"warn":"error",false)}}
+    function rowsToText(){var lines=[];for(var i=0;i<state.rows.length;i++){var r=state.rows[i];lines.push(String(i+1)+". "+r.type);lines.push("Sitelink: "+r.sitelink+" ("+charCount(r.sitelink)+"/25)");lines.push("Description 1: "+r.description1+" ("+charCount(r.description1)+"/35)");lines.push("Description 2: "+r.description2+" ("+charCount(r.description2)+"/35)");lines.push("")}var snippet=byId("snippetOutput")?byId("snippetOutput").innerText.trim():"";if(snippet){lines.push("Structured snippets: "+snippet)}return lines.join(String.fromCharCode(10))}
+    function rowsToCsv(){var quote=String.fromCharCode(34);function esc(value){return quote+String(value||"").replaceAll(quote,quote+quote)+quote}var rows=[["Type","Sitelink","Sitelink Characters","Description 1","Description 1 Characters","Description 2","Description 2 Characters"]];for(var i=0;i<state.rows.length;i++){var r=state.rows[i];rows.push([r.type,r.sitelink,charCount(r.sitelink),r.description1,charCount(r.description1),r.description2,charCount(r.description2)])}return rows.map(function(row){return row.map(esc).join(",")}).join(String.fromCharCode(10))}
+    async function copyText(text,message){if(!clean(text)){toast("Nothing to copy yet");return}try{await navigator.clipboard.writeText(text)}catch(error){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}toast(message)}
+    function downloadCsv(){if(!state.rows.length){toast("Nothing to download yet");return}var blob=new Blob([rowsToCsv()],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="google-ads-sitelinks.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("CSV downloaded")}
+    byId("buildBtn").addEventListener("click",buildFromUrl);byId("urlInput").addEventListener("keydown",function(event){if(event.key==="Enter"){buildFromUrl()}});byId("analyzePasteBtn").addEventListener("click",analyzePasted);byId("openPasteBtn").addEventListener("click",function(){byId("pasteModal").classList.add("show")});byId("closePasteBtn").addEventListener("click",function(){byId("pasteModal").classList.remove("show")});byId("pasteModal").addEventListener("click",function(event){if(event.target.id==="pasteModal"){byId("pasteModal").classList.remove("show")}});byId("analyzeModalBtn").addEventListener("click",function(){analyzePasted();byId("pasteModal").classList.remove("show")});byId("copyAllBtn").addEventListener("click",function(){copyText(rowsToText(),"Copied all fields")});byId("copyCsvBtn").addEventListener("click",function(){copyText(rowsToCsv(),"Copied CSV")});byId("downloadCsvBtn").addEventListener("click",downloadCsv);byId("copySnippetsBtn").addEventListener("click",function(){copyText(byId("snippetOutput").innerText.trim(),"Copied snippets")});render();
+  </script>
 </body>
 </html>
